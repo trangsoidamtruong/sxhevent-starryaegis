@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      window.addEventListener(
+        'error',
+        function (e) {
+          if (e && typeof e.filename === 'string' && e.filename.indexOf('chrome-extension://') === 0) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        },
+        true
+      );
+    </script>
+    <title>Lightbound Path — Starry Aegis Minigame</title>
+    <meta name="description" content="An enchanted stepping-stone and starlight-weaving minigame set in the world of Starry Aegis." />
+    <meta property="og:title" content="Lightbound Path — Starry Aegis Minigame" />
+    <meta property="og:description" content="An enchanted stepping-stone and starlight-weaving minigame set in the world of Starry Aegis." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#051019] text-slate-100 antialiased selection:bg-teal-400/30 selection:text-teal-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

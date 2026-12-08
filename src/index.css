@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+    background-color: #051019;
+    color: #f1f5f9;
+  }
+}
+
+/* Tablet & Portrait smart framing matching sample_009ff26e.jpg */
+.bg-main-art {
+  object-fit: cover;
+  object-position: 51% 22%;
+}
+
+/* On wide desktop screens, center slightly lower to showcase outstretched hand + face */
+@media (min-width: 1024px) and (min-aspect-ratio: 4 / 3) {
+  .bg-main-art {
+    object-position: 50% 24%;
+  }
+}
+
+/* On tablet portrait (like 768x1024 / iPad vertical), crop tightly onto face & collar like sample */
+@media (min-width: 640px) and (max-aspect-ratio: 1 / 1) {
+  .bg-main-art {
+    object-position: 52% 18%;
+  }
+}
+
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes soft-glow {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-gentle-float {
+  animation: gentle-float 4.2s ease-in-out infinite;
+}
+
+.animate-soft-glow {
+  animation: soft-glow 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-float,
+  .animate-soft-glow {
+    animation: none;
+  }
+}
