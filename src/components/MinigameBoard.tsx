@@ -388,7 +388,7 @@ export const MinigameBoard: React.FC<MinigameBoardProps> = ({
     <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#05111b] text-slate-100">
       {/* Soft atmospheric backdrop using mainbg1 deeply dimmed */}
       <img
-        src="/assets/aistudio/mainbg1_78705584.webp"
+        src="/assets/images/mainbg1.webp"
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-20 blur-sm select-none"

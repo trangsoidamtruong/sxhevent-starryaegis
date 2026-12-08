@@ -123,7 +123,7 @@ export default function App() {
       {/* Full-bleed Background Artwork (cropped & positioned cleanly on tablet & desktop) */}
       {!bgError ? (
         <img
-          src="/assets/aistudio/mainbg1_78705584.webp"
+          src="/assets/images/mainbg1.webp"
           alt="Lightbound Path sanctuary background"
           referrerPolicy="no-referrer"
           onError={() => setBgError(true)}
@@ -155,7 +155,7 @@ export default function App() {
         >
           {!btnError ? (
             <img
-              src="/assets/aistudio/lightboundpath_108b7ea0.png"
+              src="/assets/images/lightboundpath.png"
               alt="Lightbound Path"
               referrerPolicy="no-referrer"
               onError={() => setBtnError(true)}
