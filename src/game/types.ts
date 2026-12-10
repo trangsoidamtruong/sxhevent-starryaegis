@@ -37,6 +37,8 @@ export interface PlayerProgress {
   shards: number;
   stages: Record<string, StageRecord>;
   endlessCleared: number;
+  unlockedWares: string[];
+  claimedTasks: string[];
   muted: boolean;
 }
 
