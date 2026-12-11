@@ -386,20 +386,34 @@ export const MinigameBoard: React.FC<MinigameBoardProps> = ({
 
   return (
     <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#05111b] text-slate-100">
-      {/* Soft atmospheric backdrop using mainbg1 deeply dimmed */}
-      <img
-        src="/assets/images/mainbg1.webp"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-20 blur-sm select-none"
-      />
+      {/* Responsive lightboundpath-bg backdrop:
+          - Phone (< sm): centered, full height, trims sides slightly (object-cover object-center)
+          - Tablet (sm .. < lg): full size (object-cover object-center)
+          - PC (lg+): blurred full-size underlayer + crisp centered lightboundpath-bg */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#04101a]/90 via-[#071b2b]/85 to-[#030b12]/95"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden bg-[#061527] select-none"
+      >
+        <img
+          src="/assets/images/lightboundpath-bg.webp"
+          alt=""
+          referrerPolicy="no-referrer"
+          className="hidden lg:block absolute inset-0 h-full w-full scale-110 object-cover object-center opacity-65 blur-xl brightness-75"
+        />
+        <img
+          src="/assets/images/lightboundpath-bg.webp"
+          alt="Lightbound Path sanctuary"
+          referrerPolicy="no-referrer"
+          className="relative h-full w-full object-cover object-center lg:w-auto lg:max-w-full lg:object-contain lg:shadow-[0_0_60px_rgba(4,16,32,0.75)]"
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#04101a]/45 via-[#04101a]/15 to-[#030b12]/45"
       />
 
       {/* Top HUD Bar */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between gap-4 border-b border-teal-200/10 bg-[#071622]/75 px-4 py-3 backdrop-blur-md sm:px-6">
+      <header className="relative z-10 flex shrink-0 items-center justify-between gap-4 border-b border-teal-200/15 bg-[#071622]/65 px-4 py-3 backdrop-blur-md sm:px-6">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <button
             type="button"
