@@ -20,12 +20,60 @@ const ThinSplitChevron: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
+const VolumeToggleButton: React.FC<{
+  muted: boolean;
+  onToggle: () => void;
+}> = ({ muted, onToggle }) => (
+  <button
+    type="button"
+    onClick={onToggle}
+    aria-label={muted ? 'Unmute background music' : 'Mute background music'}
+    aria-pressed={muted}
+    title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+    className="fixed top-2 right-2.5 sm:top-3 sm:right-4 lg:top-4 lg:right-5 z-40 inline-flex h-6 w-6 sm:h-7 sm:w-7 cursor-pointer items-center justify-center rounded-none border border-cyan-100/45 bg-transparent text-white/95 drop-shadow-[0_2px_6px_rgba(4,16,36,0.75)] transition-all duration-150 hover:scale-105 hover:border-cyan-200/80 hover:text-cyan-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-cyan-200"
+  >
+    {muted ? (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="h-[17px] w-[17px] sm:h-5 sm:w-5"
+      >
+        <path d="M11 5L6 9H3v6h3l5 4V5z" />
+        <line x1="21" y1="9" x2="15" y2="15" />
+        <line x1="15" y1="9" x2="21" y2="15" />
+      </svg>
+    ) : (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="h-[17px] w-[17px] sm:h-5 sm:w-5"
+      >
+        <path d="M11 5L6 9H3v6h3l5 4V5z" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+      </svg>
+    )}
+  </button>
+);
+
 /* ============================================================================
    CONFIGURABLE CONSTANTS
    ============================================================================ */
 const BACKGROUND_SLIDES: string[] = ['/assets/images/mainbg1.webp'];
 const SLIDE_INTERVAL_MS = 5000;
 const USE_TEXT_TITLE = false; // Set true to display pure HTML text instead of logo image
+const BGM_URL =
+  'https://res.cloudinary.com/trangsoidamtruong/video/upload/v1796980548/Immortals-Lullaby.mp3';
 
 /* 4 Lightbound Path area buttons positioned to match ref-tablet (1278x1786) */
 const LIGHTBOUND_AREAS = [
@@ -98,6 +146,34 @@ const LIGHTBOUND_TITLE_CONFIG = {
   topPct: 4.2,
   widthPct: 35.5,
 };
+
+/* Top-right 01-02-03 buttons positioned to match ref (1278x1786) */
+const LIGHTBOUND_CHAPTERS = [
+  {
+    id: 'chapter-01',
+    label: 'Chapter 01',
+    src: '/assets/images/01-button.webp',
+    leftPct: 88.26,
+    topPct: 7.33,
+    widthPct: 7.36,
+  },
+  {
+    id: 'chapter-02',
+    label: 'Chapter 02',
+    src: '/assets/images/02-button.webp',
+    leftPct: 88.26,
+    topPct: 14.5,
+    widthPct: 7.36,
+  },
+  {
+    id: 'chapter-03',
+    label: 'Chapter 03',
+    src: '/assets/images/03-button.webp',
+    leftPct: 88.26,
+    topPct: 21.67,
+    widthPct: 7.36,
+  },
+] as const;
 
 const STORAGE_KEY = 'lightbound_path_progress_v1';
 
@@ -205,7 +281,7 @@ function loadProgress(): PlayerProgress {
 }
 
 export default function App() {
-  const [progress] = useState<PlayerProgress>(loadProgress);
+  const [progress, setProgress] = useState<PlayerProgress>(loadProgress);
   const [view, setView] = useState<AppView>('TITLE_MENU');
   const [selectedAreaId, setSelectedAreaId] = useState<LightboundAreaId | null>(null);
 
@@ -225,6 +301,7 @@ export default function App() {
   // Sync mute state & persist progress
   useEffect(() => {
     soundEngine.setMuted(progress.muted);
+    soundEngine.initBgm(BGM_URL);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     } catch {
@@ -280,7 +357,6 @@ export default function App() {
 
     const handlePopState = (e: PopStateEvent) => {
       const nextState = e.state as { starryView?: AppView; areaId?: LightboundAreaId | null } | null;
-      soundEngine.playBacktrack();
       if (nextState?.starryView === 'PLAYING') {
         setView('PLAYING');
         setSelectedAreaId(nextState.areaId ?? null);
@@ -303,6 +379,7 @@ export default function App() {
         '/assets/images/chibi-norm.webp',
         '/assets/images/eveningwhispers.webp',
         ...LIGHTBOUND_AREAS.map((a) => a.src),
+        ...LIGHTBOUND_CHAPTERS.map((c) => c.src),
       ];
       const w = window as Window & {
         requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -322,14 +399,12 @@ export default function App() {
   }, [view]);
 
   const handleEnterLightboundPath = useCallback(() => {
-    soundEngine.playLotus();
     window.history.pushState({ starryView: 'PLAYING', areaId: null }, '');
     setSelectedAreaId(null);
     setView('PLAYING');
   }, []);
 
-  const handleSelectArea = useCallback((areaId: LightboundAreaId, stepIdx: number) => {
-    soundEngine.playStep(stepIdx);
+  const handleSelectArea = useCallback((areaId: LightboundAreaId) => {
     window.history.pushState({ starryView: 'PLAYING', areaId }, '');
     setSelectedAreaId(areaId);
   }, []);
@@ -340,7 +415,6 @@ export default function App() {
       window.history.back();
       return;
     }
-    soundEngine.playBacktrack();
     setSelectedAreaId(null);
   }, []);
 
@@ -350,9 +424,12 @@ export default function App() {
       window.history.back();
       return;
     }
-    soundEngine.playBacktrack();
     setSelectedAreaId(null);
     setView('TITLE_MENU');
+  }, []);
+
+  const handleToggleMute = useCallback(() => {
+    setProgress((prev) => ({ ...prev, muted: !prev.muted }));
   }, []);
 
   if (view === 'PLAYING') {
@@ -410,6 +487,8 @@ export default function App() {
           >
             <ThinSplitChevron className="h-6 w-6" />
           </button>
+
+          <VolumeToggleButton muted={progress.muted} onToggle={handleToggleMute} />
         </main>
       );
     }
@@ -450,7 +529,7 @@ export default function App() {
               key={area.id}
               type="button"
               aria-label={area.label}
-              onClick={() => handleSelectArea(area.id, idx + 1)}
+              onClick={() => handleSelectArea(area.id)}
               style={{
                 left: `${area.leftPct}%`,
                 top: `${area.topPct}%`,
@@ -504,6 +583,29 @@ export default function App() {
             </div>
           </div>
 
+          {/* Top-right 01-02-03 chapter buttons (Tablet & PC stage-locked to ref) */}
+          {LIGHTBOUND_CHAPTERS.map((chapter) => (
+            <button
+              key={chapter.id}
+              type="button"
+              aria-label={chapter.label}
+              style={{
+                left: `${chapter.leftPct}%`,
+                top: `${chapter.topPct}%`,
+                width: `${chapter.widthPct}%`,
+              }}
+              className="hidden sm:block absolute z-20 cursor-pointer transition-transform duration-200 hover:scale-[1.06] hover:brightness-110 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-cyan-200"
+            >
+              <img
+                src={chapter.src}
+                alt={chapter.label}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="block h-auto w-full drop-shadow-[0_2px_8px_rgba(4,16,36,0.55)]"
+              />
+            </button>
+          ))}
+
           {/* Chibi character positioned on bottom-left terrace (Tablet & larger/right-shifted on PC) */}
           <img
             src={CHIBI_CONFIG.src}
@@ -526,7 +628,6 @@ export default function App() {
           <button
             type="button"
             aria-label={EVENING_WHISPERS_CONFIG.label}
-            onClick={() => soundEngine.playLotus()}
             style={
               {
                 '--ew-left': `${EVENING_WHISPERS_CONFIG.leftPct}%`,
@@ -571,12 +672,32 @@ export default function App() {
             referrerPolicy="no-referrer"
             className="block h-auto w-full"
           />
-          <div
-            aria-hidden="true"
-            className="lightbound-title-sweep-mask pointer-events-none absolute inset-0 overflow-hidden"
-          >
-            <div className="logo-sweep-beam h-full" />
+            <div
+              aria-hidden="true"
+              className="lightbound-title-sweep-mask pointer-events-none absolute inset-0 overflow-hidden"
+            >
+              <div className="logo-sweep-beam h-full" />
+            </div>
           </div>
+
+        {/* Phone (< sm) top-right 01-02-03 chapter column */}
+        <div className="sm:hidden fixed top-12 right-2.5 z-20 flex flex-col items-center">
+          {LIGHTBOUND_CHAPTERS.map((chapter, idx) => (
+            <button
+              key={chapter.id}
+              type="button"
+              aria-label={chapter.label}
+              className={`${idx > 0 ? '-mt-[4%]' : ''} w-[11.5vw] max-w-[54px] min-w-[40px] cursor-pointer transition-transform duration-200 hover:scale-[1.06] hover:brightness-110 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-cyan-200`}
+            >
+              <img
+                src={chapter.src}
+                alt={chapter.label}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="block h-auto w-full drop-shadow-[0_2px_8px_rgba(4,16,36,0.55)]"
+              />
+            </button>
+          ))}
         </div>
 
         {/* Phone (< sm) bottom-left chibi + Evening Whispers button side-by-side */}
@@ -590,7 +711,6 @@ export default function App() {
           <button
             type="button"
             aria-label={EVENING_WHISPERS_CONFIG.label}
-            onClick={() => soundEngine.playLotus()}
             className="pointer-events-auto relative -ml-3 mb-0.5 w-[29vw] max-w-[136px] min-w-[102px] cursor-pointer rounded-xl transition-transform duration-200 hover:scale-[1.04] hover:brightness-110 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-teal-200"
           >
             <RandomSparkles count={2} />
@@ -602,6 +722,8 @@ export default function App() {
             />
           </button>
         </div>
+
+        <VolumeToggleButton muted={progress.muted} onToggle={handleToggleMute} />
       </main>
     );
   }
@@ -793,6 +915,8 @@ export default function App() {
           </div>
         </div>
       </nav>
+
+      <VolumeToggleButton muted={progress.muted} onToggle={handleToggleMute} />
     </div>
   );
 }
